@@ -355,7 +355,7 @@ if status is-interactive
         set ascii_dir ~/Documents/art-cli/fastfetch
 
         if test (count $argv) -eq 0
-            command fastfetch --logo $ascii_dir/fastfetch0
+            command fastfetch --logo $ascii_dir/fastfetch0 --logo-type file
             return
         end
 
