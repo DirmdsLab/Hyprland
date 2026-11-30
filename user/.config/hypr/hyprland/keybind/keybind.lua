@@ -65,18 +65,28 @@ local qs_shell                      = "~/.config/quickshell/scripts/UwU-shell"
 -- music bar
 local music_bar                     = "foot -c \"$HOME/File/Software/App/foot/foot.ini\" --app-id=foot-music sh -c 'cava -p \"$HOME/File/Software/App/cava/kitty-music-config\"'"
 
+-- Make every global bind active inside submaps automatically
+local original_bind = hl.bind
+hl.bind = function(keys, action, opts)
+    opts = opts or {}
+    if opts.submap_universal == nil then
+        opts.submap_universal = true
+    end
+    return original_bind(keys, action, opts)
+end
+
 -- | A keybind |
 -- Vol
-hl.bind(mainMod .. " + A",        hl.dsp.exec_cmd(volup))
-hl.bind(mainMod .. " + CTRL + A", hl.dsp.exec_cmd(voldown))
-hl.bind(mainMod .. " + SHIFT + A",hl.dsp.exec_cmd(volmute))
+hl.bind(mainMod .. " + CTRL + A",        hl.dsp.exec_cmd(volup), { submap_universal = true })
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(voldown), { submap_universal = true })
+hl.bind(mainMod .. " + ALT + A",hl.dsp.exec_cmd(volmute), { submap_universal = true })
 
 
 
 
 
 -- | B keybind |
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(qs_shell .. " quicksettings"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(qs_shell .. " quicksettings"), { submap_universal = true })
 
 
 
@@ -87,7 +97,7 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(qs_shell .. " quicksettings"))
 hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd(code))
 
 -- Special Hmm
-hl.bind(mainMod .. " + C", hl.dsp.workspace.toggle_special("Hmm"))
+hl.bind(mainMod .. " + C", hl.dsp.workspace.toggle_special("Hmm"), { submap_universal = true })
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.move({ workspace = "special:Hmm" }))
 
 -- Hmm Music
@@ -98,7 +108,20 @@ hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd("hyprctl dispatch 'hl.dsp.windo
 
 -- | D keybind |
 -- Special workspace
-hl.bind(mainMod .. " + D", hl.dsp.workspace.toggle_special("Hmph"))
+-- Toggle Hmph, then focus Term3 only when the workspace was just opened
+hl.bind(mainMod .. " + D", function()
+    hl.dispatch(hl.dsp.workspace.toggle_special("Hmph"))
+
+    -- Small delay so the workspace state is updated before we check
+    hl.timer(function()
+        local w = hl.get_active_window()
+        -- Opened: the active window lives in special:Hmph
+        -- Closed: the active window is on a normal workspace, so skip
+        if w ~= nil and w.workspace ~= nil and w.workspace.name == "special:Hmph" then
+            hl.dispatch(hl.dsp.focus({ window = "class:^Term3$" }))
+        end
+    end, { timeout = 50, type = "oneshot" })
+end, { submap_universal = true })
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.window.move({ workspace = "special:Hmph" }))
 
 -- MPVPaper (Wallpaper)
@@ -130,7 +153,7 @@ hl.bind(mainMod .. " + CTRL + D",
 hl.bind(mainMod .. " + CTRL + E", hl.dsp.exec_cmd(fileManager))
 
 -- Special workspace
-hl.bind(mainMod .. " + E", hl.dsp.workspace.toggle_special("UwU"))
+hl.bind(mainMod .. " + E", hl.dsp.workspace.toggle_special("UwU"), { submap_universal = true })
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.window.move({ workspace = "special:UwU" }))
 
 
@@ -139,7 +162,7 @@ hl.bind(mainMod .. " + SHIFT + E", hl.dsp.window.move({ workspace = "special:UwU
 
 -- | F keybind |
 -- Fullscreen
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { submap_universal = true })
 
 -- Firefox
 hl.bind(mainMod .. " + CTRL + F",
@@ -189,8 +212,8 @@ hl.bind(mainMod .. " + CTRL + K", hl.dsp.exec_cmd("~/File/Temp/tablet/lock.sh id
 
 -- | L keybind |
 -- Lockscreen
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(lockscreen))
-hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(lockidle))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(lockscreen), { submap_universal = true })
+hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(lockidle), { submap_universal = true })
 
 
 
@@ -225,7 +248,7 @@ hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd("~/File/Script/Temp/bo
 
 -- | Q keybind |
 -- Close Window
-hl.bind(mainMod .. " + CTRL + Q", hl.dsp.window.close())
+hl.bind(mainMod .. " + CTRL + Q", hl.dsp.window.close(), { submap_universal = true })
 
 
 
@@ -234,7 +257,7 @@ hl.bind(mainMod .. " + CTRL + Q", hl.dsp.window.close())
 -- | R keybind |
 -- Menu
 -- | Quickshell |
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(qs_shell .. " launcher"))
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(qs_shell .. " launcher"), { submap_universal = true })
 
 
 
@@ -242,15 +265,15 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(qs_shell .. " launcher"))
 
 -- | S keybind |
 -- Special workspace (magic)
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), { submap_universal = true } )
+hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), { submap_universal = true })
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Screenshot
 hl.bind(mainMod .. " + CTRL + SHIFT + S",
-    hl.dsp.exec_cmd(screenshot))
+    hl.dsp.exec_cmd(screenshot), { submap_universal = true })
 
 hl.bind(mainMod .. " + CTRL + S",
-    hl.dsp.exec_cmd(screenshot_area))
+    hl.dsp.exec_cmd(screenshot_area), { submap_universal = true })
 
 
 
@@ -276,11 +299,11 @@ hl.bind(mainMod .. " + SHIFT + T",
 
 -- | V keybind |
 -- Clipboard
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipboard))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipboard), { submap_universal = true })
 
 -- | W keybind |
 -- Empty workspace
-hl.bind(mainMod .. " + W", hl.dsp.focus({ workspace = "empty" }))
+hl.bind(mainMod .. " + W", hl.dsp.focus({ workspace = "empty" }), { submap_universal = true })
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.window.move({ workspace = "empty" }))
 
 -- list workspace
@@ -296,7 +319,7 @@ hl.bind(mainMod .. " + CTRL + W",
 hl.bind(mainMod .. " + CTRL + X", hl.dsp.window.float({ action = "toggle" }))
 
 -- Special terminal
-hl.bind(mainMod .. " + X", hl.dsp.workspace.toggle_special("UxU"))
+hl.bind(mainMod .. " + X", hl.dsp.workspace.toggle_special("UxU"), { submap_universal = true })
 hl.bind(mainMod .. " + SHIFT + X", hl.dsp.window.move({ workspace = "special:UxU" }))
 
 
@@ -312,13 +335,13 @@ hl.bind(mainMod .. " + SHIFT + X", hl.dsp.window.move({ workspace = "special:UxU
 -- | Z keybind |
 -- Zoom
 hl.bind(mainMod .. " + CTRL + Z",
-    hl.dsp.exec_cmd(workspace_zoom_in))
+    hl.dsp.exec_cmd(workspace_zoom_in), { submap_universal = true })
 
 hl.bind(mainMod .. " + CTRL + SHIFT + Z",
-    hl.dsp.exec_cmd(workspace_zoom_out ))
+    hl.dsp.exec_cmd(workspace_zoom_out ), { submap_universal = true })
 
 hl.bind(mainMod .. " + Z",
-    hl.dsp.exec_cmd(workspace_zoom_reset ))
+    hl.dsp.exec_cmd(workspace_zoom_reset ), { submap_universal = true })
 
 
 
@@ -330,7 +353,7 @@ hl.bind(mainMod .. " + Z",
 
 -- | Special keybind |
 -- Task Manager
-hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(taskmanager))
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(taskmanager), { submap_universal = true })
 
 -- Arrow
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
@@ -382,30 +405,70 @@ hl.bind("ALT + CTRL + Tab", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind("ALT + CTRL + SHIFT + Tab", hl.dsp.focus({ workspace = "e-1" }))
 
 -- alt + tab
-hl.bind("ALT + Tab", hl.dsp.window.cycle_next({ next = true }))
-hl.bind("ALT + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }))
+hl.bind("ALT + Tab", hl.dsp.window.cycle_next({ next = true }), { submap_universal = true })
+hl.bind("ALT + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }), { submap_universal = true })
 
 -- WINDOW DRAG / RESIZE
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Submap 
+-- Submap
+-- Helper: switch to a submap and send a notification
+local function enter_submap(name, label)
+    return function()
+        hl.dispatch(hl.dsp.submap(name))
+        hl.dispatch(hl.dsp.exec_cmd("notify-send 'Submap' 'Entered: " .. label .. "'"))
+    end
+end
 
-hl.define_submap("zoomexa", function()
+-- Helper: send a shortcut to the active window
+local function send(mods, key)
+    return hl.dsp.send_shortcut({ mods = mods, key = key })
+end
 
-    hl.bind(
-        "CTRL + 1",
-        hl.dsp.exec_cmd("ydotool key 29:1 42:1 13:1 13:0 42:0 29:0")
-    )
+-- Restore the normal hl.bind before defining submaps
+hl.bind = original_bind
 
-    hl.bind(
-        "CTRL + 2",
-        hl.dsp.exec_cmd("ydotool key 29:1 12:1 12:0 29:0")
-    )
+-- Enter the intermediate submap with SUPER + J
+hl.bind("SUPER + G", enter_submap("m_menu", "m_menu"))
 
-    hl.bind(
-        "ESCAPE",
-        hl.dsp.submap("reset")
-    )
+-- Intermediate submap: only registered keys work, everything else is blocked
+hl.define_submap("m_menu", function()
+    -- X: enter the "x_mode" submap
+    hl.bind("x", enter_submap("x_mode", "x_mode"))
 
+    -- Y: enter the "y_mode" submap
+    hl.bind("y", enter_submap("y_mode", "y_mode"))
+
+    -- Exit with SUPER + ESC
+    hl.bind("SUPER + escape", hl.dsp.submap("reset"))
+
+    -- Any other key: block it and notify (keep this LAST)
+    hl.bind("catchall", hl.dsp.exec_cmd("notify-send 'Submap m_menu' 'Key not registered'"))
+end)
+
+-- Target submap for X (excalidraw)
+hl.define_submap("x_mode", function()
+    -- Remapped keys
+    hl.bind("s", send("CTRL", "equal"))    -- s -> Ctrl + +
+    hl.bind("a", send("CTRL", "minus"))   -- a -> Ctrl + -
+    hl.bind("d", send("CTRL", "0"))       -- d -> Ctrl + 0
+    hl.bind("b", send("", "p"))           -- b -> p
+
+    -- Exit with SUPER + ESC
+    hl.bind("SUPER + escape", hl.dsp.submap("reset"))
+end)
+
+-- Y mode: normal keys keep working, only WASD is remapped to arrows
+hl.define_submap("y_mode", function()
+    -- repeating = true so holding the key keeps moving
+    hl.bind("w", send("", "Up"),    { repeating = true })
+    hl.bind("s", send("", "Down"),  { repeating = true })
+    hl.bind("a", send("", "Left"),  { repeating = true })
+    hl.bind("d", send("", "Right"), { repeating = true })
+
+    -- Exit with SUPER + ESC
+    hl.bind("SUPER + escape", hl.dsp.submap("reset"))
+
+    -- No catchall here on purpose: unregistered keys pass through normally
 end)
