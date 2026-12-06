@@ -54,6 +54,17 @@ hl.config({
 })
 
 hl.config({
+    decoration = {
+        wobble = {
+            enabled = true,
+            intensity = 0.4,
+            stiffness = 200,
+            damping = 12,
+        }
+    },
+})
+
+hl.config({
     dwindle = {
         preserve_split = true, 
     },

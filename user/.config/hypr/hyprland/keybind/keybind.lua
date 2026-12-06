@@ -225,7 +225,6 @@ hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(lockidle), { submap_universal 
 
 
 
-
 -- | N keybind |
 
 
@@ -233,8 +232,7 @@ hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(lockidle), { submap_universal 
 
 
 -- | O keybind |
-
-
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(qs_shell .. " overlays"), { submap_universal = true })
 
 
 
@@ -248,7 +246,7 @@ hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd("~/File/Script/Temp/bo
 
 -- | Q keybind |
 -- Close Window
-hl.bind(mainMod .. " + CTRL + Q", hl.dsp.window.close(), { submap_universal = true })
+hl.bind(mainMod .. " + ALT + Q", hl.dsp.window.close(), { submap_universal = true })
 
 
 
@@ -258,6 +256,7 @@ hl.bind(mainMod .. " + CTRL + Q", hl.dsp.window.close(), { submap_universal = tr
 -- Menu
 -- | Quickshell |
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(qs_shell .. " launcher"), { submap_universal = true })
+hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd(qs_shell .. " dashboard toggle"), { submap_universal = true })
 
 
 
@@ -302,16 +301,12 @@ hl.bind(mainMod .. " + SHIFT + T",
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipboard), { submap_universal = true })
 
 -- | W keybind |
+
+hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd(qs_shell .. " workspaces"), { submap_universal = true })
+
 -- Empty workspace
 hl.bind(mainMod .. " + W", hl.dsp.focus({ workspace = "empty" }), { submap_universal = true })
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.window.move({ workspace = "empty" }))
-
--- list workspace
-hl.bind(mainMod .. " + CTRL + W",
-    hl.dsp.exec_cmd(workspace_list))
-
-
-
 
 
 -- | X keybind |
@@ -450,8 +445,8 @@ end)
 -- Target submap for X (excalidraw)
 hl.define_submap("x_mode", function()
     -- Remapped keys
-    hl.bind("s", send("CTRL", "equal"))    -- s -> Ctrl + +
-    hl.bind("a", send("CTRL", "minus"))   -- a -> Ctrl + -
+    hl.bind("s", send("CTRL", "equal"), { repeating = true })  -- s -> Ctrl + + (hold to repeat)
+    hl.bind("a", send("CTRL", "minus"), { repeating = true })  -- a -> Ctrl + - (hold to repeat)
     hl.bind("d", send("CTRL", "0"))       -- d -> Ctrl + 0
     hl.bind("b", send("", "p"))           -- b -> p
 
