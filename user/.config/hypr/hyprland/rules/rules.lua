@@ -470,3 +470,21 @@ hl.window_rule({
     border_size = 0,
     no_shadow = true,
 })
+
+-- When HDMI is off, they fall back to DP-1 automatically.
+for i = 11, 15 do
+    hl.workspace_rule({
+        workspace = tostring(i),
+        monitor   = "HDMI-A-1",
+        default   = (i == 11),
+    })
+end
+
+-- discord
+hl.window_rule({
+    match = {
+        class = "com.discordapp.Discord",
+    },
+
+    opacity = 0.97,
+})

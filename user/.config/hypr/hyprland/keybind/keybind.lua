@@ -134,10 +134,10 @@ hl.bind("CTRL + ALT + D",
 hl.bind("CTRL + ALT + A",
     hl.dsp.exec_cmd(mpvpaper_prev))
 
-hl.bind("CTRL + ALT + S",
+hl.bind(mainMod .. " + CTRL + ALT + S",
     hl.dsp.exec_cmd(mpvpaper_color))
 
-hl.bind("CTRL + ALT + W",
+hl.bind(mainMod .. " + CTRL + ALT + W",
     hl.dsp.exec_cmd(mpvpaper_reset))
 
 hl.bind(mainMod .. " + CTRL + D",
@@ -308,6 +308,8 @@ hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd(qs_shell .. " workspaces"), { 
 hl.bind(mainMod .. " + W", hl.dsp.focus({ workspace = "empty" }), { submap_universal = true })
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.window.move({ workspace = "empty" }))
 
+-- Monitor
+hl.bind("ALT + CTRL + W", hl.dsp.focus({ monitor = "+1" }))
 
 -- | X keybind |
 -- Float
