@@ -492,6 +492,8 @@ if status is-interactive
     end
 
     # Triger-Add
+    # Command
+    # Triger-End
 
     # Main
 
