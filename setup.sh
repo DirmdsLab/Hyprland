@@ -25,7 +25,7 @@ timestamp() {
 }
 
 log() {
-    echo "[$RUN_ID] $1" | tee -a "$LOG_FILE"
+    echo "[$RUN_ID] $*" | tee -a "$LOG_FILE"
 }
 
 run() {
@@ -43,6 +43,105 @@ is_first_setup() {
 mark_setup_done() {
     echo "Delete This ReSetup" > "$STATE_FILE"
     log "State file created: $STATE_FILE"
+}
+
+# =========================
+# Git Repository Updater
+# =========================
+FAILED_REPOS=()
+
+update_repo() {
+    local repo_dir="$1"
+    local repo_name
+    local branch
+
+    repo_name="$(basename "$repo_dir")"
+
+    log "Checking repository: $repo_name"
+
+    # Check repository
+    if [[ ! -d "$repo_dir/.git" ]]; then
+        log "SKIP: $repo_name is not a git repository"
+        FAILED_REPOS+=("$repo_name (not a git repo)")
+        return 0
+    fi
+
+    # Check Git configuration
+    if ! git -C "$repo_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        log "SKIP: $repo_name has invalid git configuration"
+        FAILED_REPOS+=("$repo_name (invalid config)")
+        return 0
+    fi
+
+    # Check origin
+    if ! git -C "$repo_dir" remote get-url origin >/dev/null 2>&1; then
+        log "SKIP: $repo_name has no origin remote"
+        FAILED_REPOS+=("$repo_name (no origin)")
+        return 0
+    fi
+
+    # Check branch
+    branch="$(git -C "$repo_dir" branch --show-current)"
+
+    if [[ -z "$branch" ]]; then
+        log "SKIP: $repo_name is in detached HEAD state"
+        FAILED_REPOS+=("$repo_name (detached HEAD)")
+        return 0
+    fi
+
+    # Stash local changes
+    log "Stashing local changes: $repo_name"
+
+    if ! git -C "$repo_dir" stash push -u \
+        -m "Auto stash before update $(date '+%Y-%m-%d %H:%M:%S')" \
+        >>"$LOG_FILE" 2>&1; then
+
+        log "SKIP: $repo_name stash failed"
+        FAILED_REPOS+=("$repo_name (stash failed)")
+        return 0
+    fi
+
+    # Pull latest changes
+    log "Pulling repository: $repo_name"
+
+    if ! git -C "$repo_dir" pull --ff-only >>"$LOG_FILE" 2>&1; then
+        log "SKIP: $repo_name pull failed"
+        log "Local changes remain safely stashed: $repo_name"
+
+        FAILED_REPOS+=("$repo_name (pull failed)")
+        return 0
+    fi
+
+    log "Repository updated: $repo_name"
+}
+
+update_all_repos() {
+    log "=== REPOSITORY UPDATE START ==="
+
+    local repo_dir
+
+    for repo_dir in "$ROOT_DIR"/external/DirmdsLab/*; do
+        [[ -d "$repo_dir" ]] || continue
+
+        update_repo "$repo_dir"
+    done
+
+    log "=== REPOSITORY UPDATE END ==="
+}
+
+print_failed_repos() {
+    echo
+    echo "$SEPARATOR"
+    echo "Repositories that were not pulled:"
+    echo "$SEPARATOR"
+
+    if [[ ${#FAILED_REPOS[@]} -eq 0 ]]; then
+        echo "All repositories updated successfully."
+    else
+        printf '%s\n' "${FAILED_REPOS[@]}"
+    fi
+
+    echo "$SEPARATOR"
 }
 
 # =========================
@@ -115,12 +214,11 @@ always_run() {
     # mpv
     run chmod +x "$ROOT_DIR/external/DirmdsLab/mpv-setup/linux_setup.sh"
     run bash -c 'cd "$1" && ./linux_setup.sh' _ "$ROOT_DIR/external/DirmdsLab/mpv-setup"
-    
     run ln -s "$HOME/Playlists" "$HOME/.config/mpv/playlists"
 
-    # MangoHud
+    # MangoHud (Copy)
     run rm -rf "$HOME/.config/MangoHud"
-    run ln -sf "$ROOT_DIR/user/.config/MangoHud" "$HOME/.config/MangoHud"
+    run cp -r "$ROOT_DIR/user/.config/MangoHud" "$HOME/.config/MangoHud"
 
     # fastfetch
     run rm -rf "$HOME/.config/fastfetch"
@@ -153,11 +251,8 @@ always_run() {
 # First Setup Only Tasks
 # =========================
 first_setup_only() {
-
-    # clone 
-    # external repo
     log "=== FIRST SETUP TASKS START ==="
-    log "clone external repo"
+    log "Clone external repositories"
 
     # DirmdsLab Repo
     run mkdir -p "$ROOT_DIR/external/DirmdsLab"
@@ -218,8 +313,7 @@ first_setup_only() {
     run mkdir -p "$HOME/.config/tmux/plugins/catppuccin/"
     run cp -r "$ROOT_DIR/external/DirmdsLab/catppuccin-tmux" "$HOME/.config/tmux/plugins/catppuccin/tmux"
 
-    # themes
-
+    # Themes
     run mkdir -p "$HOME/.themes"
 
     run rm -rf "$ROOT_DIR/external/themes/gtk/Graphite-Dark-nord"
@@ -239,12 +333,12 @@ first_setup_only() {
     run rm -rf "$ROOT_DIR/external/themes/icon/01-Colloid"
     run mkdir -p "$ROOT_DIR/external/themes/icon/01-Colloid"
     run tar -xf "$ROOT_DIR/external/themes/icon/01-Colloid.tar.xz" -C "$ROOT_DIR/external/themes/icon/01-Colloid"
-    run cp -r $ROOT_DIR/external/themes/icon/01-Colloid/* "$HOME/.icons"
+    run cp -r "$ROOT_DIR/external/themes/icon/01-Colloid/"* "$HOME/.icons"
 
-    # font 
+    # Font
     run fc-cache -fv
 
-    # To apply themes
+    # Apply themes
     run echo "Run 'nwg-look' to apply themes"
 
     log "=== FIRST SETUP TASKS END ==="
@@ -258,16 +352,22 @@ log "Setup script started"
 
 if is_first_setup; then
     log "First setup detected"
+
     first_setup_only
+
     mark_setup_done
 else
-    log "First setup already done, skipping"
+    log "First setup already done, updating repositories"
+
+    update_all_repos
 fi
 
 always_run
 
+# Final report
+if ! is_first_setup; then
+    print_failed_repos
+fi
+
 log "Setup script finished"
 echo "$SEPARATOR" >>"$LOG_FILE"
-
-
-# Bruh GPT 
