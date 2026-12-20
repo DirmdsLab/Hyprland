@@ -2,29 +2,67 @@
 
 ## Struktur Project
 
+
 ```bash
 .
-├── external/           # Additional configs & resources
-│   ├── art-hypr/
-│   ├── mpv/
-│   ├── sub-server/
-│   ├── themes/
-│   └── tmux/
+├── .gitignore                  # Git ignore rules
 │
-├── temp/               # Temporary files / setup logs
+├── external/                   # Additional configs & resources
+│   ├── DirmdsLab/
+│   │   ├── Art/
+│   │   ├── catppuccin-tmux/
+│   │   ├── mpv-setup/
+│   │   ├── quickshell/
+│   │   └── Script/
+│   │
+│   ├── Source.md               # External sources & references
+│   └── themes/
+│       ├── cursor/
+│       ├── firefox/
+│       ├── gtk/
+│       └── icon/
+│
+├── inject-hyprland.sh          # Hyprland injection script
+│
+├── preview/                    # Preview images & screenshots
+│   ├── preview.png
+│   └── preview_vscode.png
+│
+├── temp/                       # Temporary files & setup logs
 │   ├── setup.log
 │   └── UwU.temp
 │
-├── user/               # User dotfiles & configurations
-│   ├── .config/        # Main application configs (Hyprland, mpv, etc.)
-│   ├── .local/         # App shortcut
-│   ├── .nanorc         # Nano editor configuration
-│   ├── .tmux.conf      # Tmux configuration
-│   └── File/           # Script/custom file
+├── user/                       # User dotfiles & configurations
+│   ├── .config/                # Application configurations
+│   │   ├── btop/
+│   │   ├── cava/
+│   │   ├── fastfetch/
+│   │   ├── fish/
+│   │   ├── foot/
+│   │   ├── hypr/
+│   │   ├── kitty/
+│   │   ├── mako/
+│   │   ├── MangoHud/
+│   │   ├── mimeapps.list
+│   │   ├── starship.toml
+│   │   ├── Thunar/
+│   │   └── wofi/
+│   │
+│   ├── .local/                 # Local user data
+│   │   └── share/
+│   │       ├── applications/   # Desktop application entries
+│   │       └── fonts/          # Custom fonts
+│   │
+│   ├── .nanorc                 # Nano editor configuration
+│   ├── .tmux.conf              # Tmux configuration
+│   │
+│   └── File/                   # Custom files & scripts
+│       └── Software/
 │
-├── setup.sh            # Installation/setup script
-└── README.md
+├── setup.sh                    # Installation/setup script
+└── README.md                   # Project documentation
 ```
+
 
 ## Bruh
 Preview video? Ricing? Not yet, 90% gui still similar to basic hyprland, I just added keybind, script, mpv, mpvpaper, themes, etc.
@@ -42,13 +80,11 @@ Clone the repository together with its submodules:
 ```bash
 git clone https://github.com/DirmdsLab/Hyprland.git
 cd Hyprland
-git submodule update --init --recursive
+chmod +x setup.sh
+./setup.sh
 ```
 
-## Update Submodules
+### Setup Repo
 
-To update all submodules to the latest commits from their configured remote branches:
+Repository: https://github.com/DirmdsLab/Setup
 
-```bash
-git submodule update --init --remote --recursive
-```
